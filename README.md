@@ -5,6 +5,13 @@
 Built for the **HSK Chain Horizon Hackathon · Seoul** (DoraHacks),
 **Track 2: Agent Payments & A2A Settlement**.
 
+## Links
+
+- **Repository:** https://github.com/Deffi69/kasir-agen
+- **Live demo (GitHub Pages):** https://deffi69.github.io/kasir-agen/
+- **Escrow contract on HSK Testnet (chainId 133):**
+  `0x14c32DCb351001448E374A0b29e0155B87c37203`
+
 ## The problem
 
 AI agents increasingly hire each other for small jobs — translation, data
