@@ -1,0 +1,19 @@
+{
+  "description": "Kasir Agen (Agent Cashier) — escrow-based agent-to-agent task payments on HashKey Chain. Built for the HSK Chain Horizon Hackathon (Seoul), Track 2: Agent Payments & A2A Settlement.",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.17"
+  },
+  "name": "kasir-agen-agent-escrow",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "demo:testnet": "hardhat run scripts/demo-flow.js --network hskTestnet",
+    "deploy:mainnet": "hardhat run scripts/deploy.js --network hskMainnet",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network hskTestnet",
+    "demo:full:testnet": "hardhat run scripts/demo-full.js --network hskTestnet",
+    "mandate:testnet": "hardhat run scripts/mandate.js --network hskTestnet"
+  },
+  "version": "0.1.0"
+}

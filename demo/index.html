@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasir Agen — Agent Escrow on HashKey Chain</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 720px; padding: 0 1rem; }
+  h1 { font-size: 1.6rem; }
+  .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+  .state { font-weight: 700; }
+  code { background: #f2f2f2; padding: 0 .3rem; border-radius: 4px; }
+  button { padding: .5rem 1rem; border-radius: 8px; border: 1px solid #888; cursor: pointer; }
+  .muted { color: #666; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Kasir Agen <span class="muted">(Agent Cashier)</span></h1>
+<p>Escrow-based <strong>agent-to-agent task payments</strong> on HashKey Chain.
+A payer agent locks funds in the contract; the worker agent is paid only after
+the payer confirms the work is done — otherwise the money goes back.</p>
+
+<div class="card">
+  <label>Escrow contract (HashKey Chain Testnet, chainId 133):
+    <input id="contract" size="46" value="0x14c32DCb351001448E374A0b29e0155B87c37203">
+  </label>
+  <label>Job ID: <input id="jobId" size="6" value="1"></label>
+  <button id="load">Load job</button>
+  <div id="result" style="margin-top:1rem"></div>
+</div>
+
+<p class="muted">Read-only viewer: it calls <code>getJob()</code> on the public
+testnet RPC (<code>https://testnet.hsk.xyz</code>). Creating and settling jobs is
+done by the agent scripts in <code>scripts/demo-flow.js</code>.
+Job 1 is the completed demo job (0.05 tHSK, released to the worker agent);
+job 2 is the cancelled demo job (0.02 tHSK, refunded to the payer agent).</p>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js"></script>
+<script>
+  const STATES = ["None", "Funded (locked)", "Delivered", "Released (paid)", "Refunded"];
+  const loadJob = async () => {
+    const out = document.getElementById("result");
+    out.textContent = "Loading...";
+    try {
+      const provider = new ethers.JsonRpcProvider("https://testnet.hsk.xyz");
+      const abi = ["function getJob(uint256) view returns (address,address,uint256,uint64,uint8,string)"];
+      const c = new ethers.Contract(document.getElementById("contract").value.trim(), abi, provider);
+      const j = await c.getJob(document.getElementById("jobId").value);
+      out.innerHTML =
+        "<div>Payer agent: <code>" + j[0] + "</code></div>" +
+        "<div>Worker agent: <code>" + j[1] + "</code></div>" +
+        "<div>Amount locked: <span class='state'>" + ethers.formatEther(j[2]) + " tHSK</span></div>" +
+        "<div>Deadline: " + new Date(Number(j[3]) * 1000).toLocaleString() + "</div>" +
+        "<div>State: <span class='state'>" + STATES[Number(j[4])] + "</span></div>" +
+        "<div>Task: " + j[5] + "</div>";
+    } catch (e) {
+      out.textContent = "Could not load job: " + e.message;
+    }
+  };
+  document.getElementById("load").onclick = loadJob;
+  window.addEventListener("load", loadJob);
+</script>
+</body>
+</html>

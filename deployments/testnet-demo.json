@@ -1,0 +1,77 @@
+{
+  "network": "HSK Testnet (chainId 133)",
+  "escrow": "0x14c32DCb351001448E374A0b29e0155B87c37203",
+  "payer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+  "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+  "steps": [
+    {
+      "type": "balances",
+      "label": "start",
+      "payer": "0.099188638928533104",
+      "worker": "0.0",
+      "contract": "0.0"
+    },
+    {
+      "type": "fundWorker",
+      "tx": "0x87307138cc49ce29f3d650aaaaf27d5aed6c262da1e646260f4ca730d9c6f1af",
+      "amount": "0.01"
+    },
+    {
+      "type": "balances",
+      "label": "after funding worker",
+      "payer": "0.089167615297155062",
+      "worker": "0.01",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "jobId": "1",
+      "tx": "0xe848340fc28c4638ea21a432dcf9488e274d15dcbb0e3bd0fa35266d6ddfa2e5",
+      "amount": "0.05"
+    },
+    {
+      "type": "balances",
+      "label": "A after createJob",
+      "payer": "0.039007048458367384",
+      "worker": "0.01",
+      "contract": "0.05"
+    },
+    {
+      "type": "markDelivered",
+      "jobId": "1",
+      "tx": "0xaac116110c47ff47fa135de71dee8011f646577e0ead2bfc43ed59fe93b10420"
+    },
+    {
+      "type": "release",
+      "jobId": "1",
+      "tx": "0xf8e898d5bb95eba5190525bb32d77f8e6f52d14a12b2e285d95d60dd444112b8",
+      "workerReceivedMinusOwnGas": "0.049969692209081471"
+    },
+    {
+      "type": "balances",
+      "label": "A after release",
+      "payer": "0.038964058998448855",
+      "worker": "0.059969692209081471",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "jobId": "2",
+      "tx": "0x5da84042414622ce9335641e37e78eafe7abf9dbd92161e16f497fa08aaaa03b",
+      "amount": "0.02"
+    },
+    {
+      "type": "cancelRefund",
+      "jobId": "2",
+      "tx": "0x70f3b84b9f241ee7d1ec3cefbf5b69158d05bece5ec11d92e562ff68d35f2f99",
+      "payerNetChangeOverFlowB": "-0.000181825201291148"
+    },
+    {
+      "type": "balances",
+      "label": "B after refund",
+      "payer": "0.038782233797157707",
+      "worker": "0.059969692209081471",
+      "contract": "0.0"
+    }
+  ]
+}
