@@ -13,7 +13,10 @@
     "deploy:mainnet": "hardhat run scripts/deploy.js --network hskMainnet",
     "deploy:testnet": "hardhat run scripts/deploy.js --network hskTestnet",
     "demo:full:testnet": "hardhat run scripts/demo-full.js --network hskTestnet",
-    "mandate:testnet": "hardhat run scripts/mandate.js --network hskTestnet"
+    "mandate:testnet": "hardhat run scripts/mandate.js --network hskTestnet",
+    "deploy:mainnet:full": "hardhat run scripts/deploy-mainnet.js --network hskMainnet",
+    "demo:full:mainnet": "hardhat run scripts/demo-mainnet.js --network hskMainnet",
+    "mandate:mainnet": "hardhat run scripts/mandate-mainnet.js --network hskMainnet"
   },
   "version": "0.1.0"
 }

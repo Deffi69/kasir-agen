@@ -11,6 +11,9 @@ Built for the **HSK Chain Horizon Hackathon · Seoul** (DoraHacks),
 - **Live demo (GitHub Pages):** https://deffi69.github.io/kasir-agen/
 - **Escrow contract on HSK Testnet (chainId 133):**
   `0x14c32DCb351001448E374A0b29e0155B87c37203`
+- **Escrow contract on HSK Mainnet (chainId 177):**
+  `0x14c32DCb351001448E374A0b29e0155B87c37203`
+  (explorer: https://explorer.hsk.xyz)
 
 ## The problem
 
@@ -59,7 +62,7 @@ Testnet faucet: https://faucet.hsk.xyz (0.1 tHSK per address per 24 h)
 | Network | AgentEscrow address | Deploy tx |
 | --- | --- | --- |
 | Testnet (133) | `0x14c32DCb351001448E374A0b29e0155B87c37203` | `0x087edd6cc699f1f6e249268ba7f79ba48fd7235581b29c7a3ed64b269bd3228c` |
-| Mainnet (177) | _pending — awaiting the team's go/no-go on mainnet gas funds_ | — |
+| Mainnet (177) | `0x14c32DCb351001448E374A0b29e0155B87c37203` | `0x29ad352b906719b395a0747339104f0436ee2ba84b933a28491d97f94c5631b7` |
 
 Full deployment and demo records live in `deployments.json` and
 `deployments/`.
@@ -92,8 +95,43 @@ The payer's net change over job 2 was gas only (−0.00018 tHSK) — the escrowe
 and after every step: `deployments/testnet-demo.json`.
 
 **Live viewer:** the static page in `demo/` (also served via GitHub Pages)
-reads job state directly from the testnet RPC — open it, and job 1 / job 2
-show their final states (Released / Refunded).
+reads job state directly from the chain RPC — it has a network selector for
+testnet and mainnet; on either network, job 1 / job 2 show their final states
+(Released / Refunded).
+
+## Live demo evidence (mainnet, 30 Nov 2026)
+
+The same two demo jobs were executed end-to-end on HashKey Chain **Mainnet**
+with real HSK, by the same two agent wallets (payer `0xFd9C…40eA8`, worker
+`0xe746…50A62`). The mainnet contract address is identical to the testnet one
+(same deployer, same nonce on a fresh chain).
+
+**Job 1 — happy path, 0.05 HSK, "Translate one page EN->ID" → Released**
+
+| Step | Tx |
+| --- | --- |
+| createJob (funds locked) | `0xf05c39905cb41bcfde8ffe9340c60fce778152bfe1755e53320ca6c6658f639f` |
+| markDelivered (worker) | `0xd450b81b86da685ec64f6d27c7cb1586ce8339581935c22bad43d898c3c2cade` |
+| release (worker paid) | `0x9c34fce41a6ee2e1bf1a74c8ef9f5b3c6a3ce949090a5ae64be1fb773bda188b` |
+
+The worker received the full 0.05 HSK (its balance rose by 0.05 minus its own
+0.0151 HSK delivery gas); the contract balance returned to 0.
+
+**Job 2 — refund path, 0.02 HSK, "Summarize one article ID->EN" → Refunded**
+
+| Step | Tx |
+| --- | --- |
+| createJob (funds locked) | `0xbb189f27180f8a3ca37a5c93ba98523feecc04b31bf9537853e60a32707712a2` |
+| cancel (full refund) | `0xf19a5c2305f181a3f7c8c10568174fb03ced8cb5194de11e545ad5b5357bcdc7` |
+
+The escrowed 0.02 HSK came back to the payer in full (the payer's net change
+over job 2 was gas only). Machine-readable evidence with balances before and
+after every step: `deployments/mainnet-demo.json`.
+
+An HSP-style EIP-712 Payment Mandate was also signed on mainnet for job 1 —
+mandate hash `0xe7fc7c4298e343e780ea624628ac6cfd6a31d3c55bb59545167aeb53e44141c6`,
+stored in `deployments/payment-mandate-mainnet.json`, matching the on-chain
+job field for field.
 
 ## Run it
 
@@ -119,11 +157,21 @@ npx hardhat run scripts/demo-full.js --network hskTestnet
 ESCROW_ADDRESS=<address> DEPLOYER_PRIVATE_KEY=<payer-key> \
 WORKER_ADDRESS=<worker-address> \
 npx hardhat run scripts/mandate.js --network hskTestnet
+
+# Mainnet equivalents (real HSK — deploy, full demo, mandate):
+DEPLOYER_PRIVATE_KEY=<key> \
+npx hardhat run scripts/deploy-mainnet.js --network hskMainnet
+ESCROW_ADDRESS=<address> DEPLOYER_PRIVATE_KEY=<payer-key> \
+WORKER_PRIVATE_KEY=<worker-key> \
+npx hardhat run scripts/demo-mainnet.js --network hskMainnet
+ESCROW_ADDRESS=<address> DEPLOYER_PRIVATE_KEY=<payer-key> \
+WORKER_ADDRESS=<worker-address> \
+npx hardhat run scripts/mandate-mainnet.js --network hskMainnet
 ```
 
-The static viewer in `demo/` reads any job's live state from the testnet RPC —
-open `demo/index.html` (the deployed contract address is pre-filled) and load
-a job ID.
+The static viewer in `demo/` reads any job's live state from the selected
+network's RPC (testnet or mainnet) — open `demo/index.html` (the deployed
+contract address is pre-filled) and load a job ID.
 
 ## HSP alignment
 
@@ -158,7 +206,9 @@ while its first HSP QA payment was still pending HashKey testnet USDC.)
   for demo job 1 — hash
   `0x21ecf7a8e38268323f12a57c97d3a6d83eefc65f21da7d44828de2d9e4e46c69` — is
   stored in `deployments/payment-mandate.json` and matches the on-chain job
-  field for field.
+  field for field. A second mandate was signed on mainnet for mainnet job 1
+  (hash `0xe7fc7c4298e343e780ea624628ac6cfd6a31d3c55bb59545167aeb53e44141c6`,
+  `deployments/payment-mandate-mainnet.json`).
 - Step 3 (settlement execution) is performed by our own `AgentEscrow`
   contract on HashKey Chain instead of the HSP Gateway, because the gateway
   is not publicly callable. The escrow adds the guarantee HSP's direct
@@ -178,20 +228,24 @@ contract.
 
 - `contracts/AgentEscrow.sol` — the escrow contract (the whole product core)
 - `scripts/deploy.js` — deployment to HSK testnet / mainnet
+- `scripts/deploy-mainnet.js` — mainnet deployment (also logs the deploy tx)
 - `scripts/demo-flow.js` — scripted two-agent demo (payer + worker wallets)
-- `scripts/demo-full.js` — full demo with balance evidence (release + refund)
+- `scripts/demo-full.js` — full testnet demo with balance evidence (release + refund)
+- `scripts/demo-mainnet.js` — full mainnet demo with balance evidence (release + refund)
 - `scripts/mandate.js` — EIP-712 Payment Mandate signing (HSP authorization layer)
+- `scripts/mandate-mainnet.js` — mainnet Payment Mandate signing for mainnet job 1
 - `scripts/local-check.js` — local logic tests for the contract
-- `demo/index.html` — read-only job viewer (also in `docs/` for GitHub Pages)
-- `deployments/` — deploy + demo evidence and the signed payment mandate
+- `demo/index.html` — read-only job viewer with testnet/mainnet selector (also in `docs/` for GitHub Pages)
+- `deployments/` — deploy + demo evidence and the signed payment mandates
 
 ## Status
 
 Hackathon build in progress (29 Nov – 2 Dec 2026). Testnet deployment and the
 full demo are **done** (see evidence above). Mainnet deployment — required by
-the hackathon rules for demo selection and prize claims — is pending the
-team's decision on funding ±1 HSK of mainnet gas (estimated
-Rp50,000–Rp100,000 in total purchase cost).
+the hackathon rules for demo selection and prize claims — is **done** as of
+30 Nov 2026: the contract is live on HashKey Chain Mainnet and both demo jobs
+(release + refund) plus the EIP-712 Payment Mandate were executed there with
+real HSK (see the mainnet evidence section above).
 
 ## License
 

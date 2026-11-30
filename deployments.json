@@ -1,1 +1,59 @@
-{"mainnet":{"chain":"HashKey Chain Mainnet","chainId":177,"status":"PENDING — awaiting the mainnet decision (needs ±1 real HSK, est. Rp50.000–Rp100.000)"},"project":"Kasir Agen (Agent Cashier) — AgentEscrow","testnet":{"chain":"HashKey Chain Testnet","chainId":133,"contract":"0x14c32DCb351001448E374A0b29e0155B87c37203","demoEvidence":"deployments/testnet-demo.json","demoJobs":{"job1Released":{"amount":"0.05 tHSK","createTx":"0xe848340fc28c4638ea21a432dcf9488e274d15dcbb0e3bd0fa35266d6ddfa2e5","deliveredTx":"0xaac116110c47ff47fa135de71dee8011f646577e0ead2bfc43ed59fe93b10420","finalState":"Released","releaseTx":"0xf8e898d5bb95eba5190525bb32d77f8e6f52d14a12b2e285d95d60dd444112b8"},"job2Refunded":{"amount":"0.02 tHSK","cancelTx":"0x70f3b84b9f241ee7d1ec3cefbf5b69158d05bece5ec11d92e562ff68d35f2f99","createTx":"0x5da84042414622ce9335641e37e78eafe7abf9dbd92161e16f497fa08aaaa03b","finalState":"Refunded"}},"deployTx":"0x087edd6cc699f1f6e249268ba7f79ba48fd7235581b29c7a3ed64b269bd3228c","deployer":"0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8","rpc":"https://testnet.hsk.xyz"}}
+{
+  "project": "Kasir Agen (Agent Cashier) — AgentEscrow",
+  "testnet": {
+    "chain": "HashKey Chain Testnet",
+    "chainId": 133,
+    "contract": "0x14c32DCb351001448E374A0b29e0155B87c37203",
+    "demoEvidence": "deployments/testnet-demo.json",
+    "demoJobs": {
+      "job1Released": {
+        "amount": "0.05 tHSK",
+        "createTx": "0xe848340fc28c4638ea21a432dcf9488e274d15dcbb0e3bd0fa35266d6ddfa2e5",
+        "deliveredTx": "0xaac116110c47ff47fa135de71dee8011f646577e0ead2bfc43ed59fe93b10420",
+        "finalState": "Released",
+        "releaseTx": "0xf8e898d5bb95eba5190525bb32d77f8e6f52d14a12b2e285d95d60dd444112b8"
+      },
+      "job2Refunded": {
+        "amount": "0.02 tHSK",
+        "cancelTx": "0x70f3b84b9f241ee7d1ec3cefbf5b69158d05bece5ec11d92e562ff68d35f2f99",
+        "createTx": "0x5da84042414622ce9335641e37e78eafe7abf9dbd92161e16f497fa08aaaa03b",
+        "finalState": "Refunded"
+      }
+    },
+    "deployTx": "0x087edd6cc699f1f6e249268ba7f79ba48fd7235581b29c7a3ed64b269bd3228c",
+    "deployer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+    "rpc": "https://testnet.hsk.xyz"
+  },
+  "mainnet": {
+    "chain": "HashKey Chain Mainnet",
+    "chainId": 177,
+    "status": "LIVE — deployed and demo executed on 30 Nov 2026",
+    "contract": "0x14c32DCb351001448E374A0b29e0155B87c37203",
+    "deployTx": "0x29ad352b906719b395a0747339104f0436ee2ba84b933a28491d97f94c5631b7",
+    "deployer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+    "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+    "rpc": "https://mainnet.hsk.xyz",
+    "explorer": "https://explorer.hsk.xyz",
+    "demoEvidence": "deployments/mainnet-demo.json",
+    "demoJobs": {
+      "job1Released": {
+        "amount": "0.05 HSK",
+        "fundWorkerTx": "0x7b20216ee81e3a96dee07b6e1ff5c468a307475aea4843d19012aca71059dd21",
+        "createTx": "0xf05c39905cb41bcfde8ffe9340c60fce778152bfe1755e53320ca6c6658f639f",
+        "deliveredTx": "0xd450b81b86da685ec64f6d27c7cb1586ce8339581935c22bad43d898c3c2cade",
+        "releaseTx": "0x9c34fce41a6ee2e1bf1a74c8ef9f5b3c6a3ce949090a5ae64be1fb773bda188b",
+        "workerReceivedMinusOwnGas": "0.03485942665489475",
+        "finalState": "Released"
+      },
+      "job2Refunded": {
+        "amount": "0.02 HSK",
+        "createTx": "0xbb189f27180f8a3ca37a5c93ba98523feecc04b31bf9537853e60a32707712a2",
+        "cancelTx": "0xf19a5c2305f181a3f7c8c10568174fb03ced8cb5194de11e545ad5b5357bcdc7",
+        "payerNetChangeOverFlowB": "-0.090826312280850932",
+        "finalState": "Refunded"
+      }
+    },
+    "paymentMandate": "deployments/payment-mandate-mainnet.json",
+    "paymentMandateHash": "0xe7fc7c4298e343e780ea624628ac6cfd6a31d3c55bb59545167aeb53e44141c6"
+  }
+}

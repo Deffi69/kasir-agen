@@ -21,7 +21,13 @@ A payer agent locks funds in the contract; the worker agent is paid only after
 the payer confirms the work is done — otherwise the money goes back.</p>
 
 <div class="card">
-  <label>Escrow contract (HashKey Chain Testnet, chainId 133):
+  <label>Network:
+    <select id="network">
+      <option value="testnet">HashKey Chain Testnet (chainId 133)</option>
+      <option value="mainnet">HashKey Chain Mainnet (chainId 177)</option>
+    </select>
+  </label>
+  <label>Escrow contract:
     <input id="contract" size="46" value="0x14c32DCb351001448E374A0b29e0155B87c37203">
   </label>
   <label>Job ID: <input id="jobId" size="6" value="1"></label>
@@ -30,26 +36,36 @@ the payer confirms the work is done — otherwise the money goes back.</p>
 </div>
 
 <p class="muted">Read-only viewer: it calls <code>getJob()</code> on the public
-testnet RPC (<code>https://testnet.hsk.xyz</code>). Creating and settling jobs is
-done by the agent scripts in <code>scripts/demo-flow.js</code>.
-Job 1 is the completed demo job (0.05 tHSK, released to the worker agent);
-job 2 is the cancelled demo job (0.02 tHSK, refunded to the payer agent).</p>
+RPC of the selected network (<code>https://testnet.hsk.xyz</code> or
+<code>https://mainnet.hsk.xyz</code>). The same contract address is deployed on
+both networks. Creating and settling jobs is done by the agent scripts in
+<code>scripts/</code>.
+On testnet, job 1 is the completed demo job (0.05 tHSK, released to the worker
+agent) and job 2 is the cancelled demo job (0.02 tHSK, refunded to the payer
+agent). On mainnet, job 1 (0.05 HSK, released) and job 2 (0.02 HSK, refunded)
+were executed with real HSK on 30 Nov 2026 — see
+<code>deployments/mainnet-demo.json</code>.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js"></script>
 <script>
   const STATES = ["None", "Funded (locked)", "Delivered", "Released (paid)", "Refunded"];
+  const NETWORKS = {
+    testnet: { rpc: "https://testnet.hsk.xyz", unit: "tHSK" },
+    mainnet: { rpc: "https://mainnet.hsk.xyz", unit: "HSK" },
+  };
   const loadJob = async () => {
     const out = document.getElementById("result");
     out.textContent = "Loading...";
     try {
-      const provider = new ethers.JsonRpcProvider("https://testnet.hsk.xyz");
+      const net = NETWORKS[document.getElementById("network").value];
+      const provider = new ethers.JsonRpcProvider(net.rpc);
       const abi = ["function getJob(uint256) view returns (address,address,uint256,uint64,uint8,string)"];
       const c = new ethers.Contract(document.getElementById("contract").value.trim(), abi, provider);
       const j = await c.getJob(document.getElementById("jobId").value);
       out.innerHTML =
         "<div>Payer agent: <code>" + j[0] + "</code></div>" +
         "<div>Worker agent: <code>" + j[1] + "</code></div>" +
-        "<div>Amount locked: <span class='state'>" + ethers.formatEther(j[2]) + " tHSK</span></div>" +
+        "<div>Amount locked: <span class='state'>" + ethers.formatEther(j[2]) + " " + net.unit + "</span></div>" +
         "<div>Deadline: " + new Date(Number(j[3]) * 1000).toLocaleString() + "</div>" +
         "<div>State: <span class='state'>" + STATES[Number(j[4])] + "</span></div>" +
         "<div>Task: " + j[5] + "</div>";
@@ -58,6 +74,7 @@ job 2 is the cancelled demo job (0.02 tHSK, refunded to the payer agent).</p>
     }
   };
   document.getElementById("load").onclick = loadJob;
+  document.getElementById("network").onchange = loadJob;
   window.addEventListener("load", loadJob);
 </script>
 </body>

@@ -1,0 +1,77 @@
+{
+  "network": "HSK Mainnet (chainId 177)",
+  "escrow": "0x14c32DCb351001448E374A0b29e0155B87c37203",
+  "payer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+  "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+  "steps": [
+    {
+      "type": "balances",
+      "label": "start",
+      "payer": "1.990705535154498028",
+      "worker": "0.0",
+      "contract": "0.0"
+    },
+    {
+      "type": "fundWorker",
+      "tx": "0x7b20216ee81e3a96dee07b6e1ff5c468a307475aea4843d19012aca71059dd21",
+      "amount": "0.04"
+    },
+    {
+      "type": "balances",
+      "label": "after funding worker",
+      "payer": "1.940202683905371222",
+      "worker": "0.04",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "jobId": "1",
+      "tx": "0xf05c39905cb41bcfde8ffe9340c60fce778152bfe1755e53320ca6c6658f639f",
+      "amount": "0.05"
+    },
+    {
+      "type": "balances",
+      "label": "A after createJob",
+      "payer": "1.809997024713496436",
+      "worker": "0.04",
+      "contract": "0.05"
+    },
+    {
+      "type": "markDelivered",
+      "jobId": "1",
+      "tx": "0xd450b81b86da685ec64f6d27c7cb1586ce8339581935c22bad43d898c3c2cade"
+    },
+    {
+      "type": "release",
+      "jobId": "1",
+      "tx": "0x9c34fce41a6ee2e1bf1a74c8ef9f5b3c6a3ce949090a5ae64be1fb773bda188b",
+      "workerReceivedMinusOwnGas": "0.03485942665489475"
+    },
+    {
+      "type": "balances",
+      "label": "A after release",
+      "payer": "1.788521938699391186",
+      "worker": "0.07485942665489475",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "jobId": "2",
+      "tx": "0xbb189f27180f8a3ca37a5c93ba98523feecc04b31bf9537853e60a32707712a2",
+      "amount": "0.02"
+    },
+    {
+      "type": "cancelRefund",
+      "jobId": "2",
+      "tx": "0xf19a5c2305f181a3f7c8c10568174fb03ced8cb5194de11e545ad5b5357bcdc7",
+      "payerNetChangeOverFlowB": "-0.090826312280850932"
+    },
+    {
+      "type": "balances",
+      "label": "B after refund",
+      "payer": "1.697695626418540254",
+      "worker": "0.07485942665489475",
+      "contract": "0.0"
+    }
+  ]
+}
