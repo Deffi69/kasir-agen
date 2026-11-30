@@ -1,5 +1,5 @@
 {
-  "project": "Kasir Agen (Agent Cashier) — AgentEscrow",
+  "project": "Kasir Agen (Agent Cashier) — AgentEscrow (V1) + AgentEscrowV2 (current)",
   "testnet": {
     "chain": "HashKey Chain Testnet",
     "chainId": 133,
@@ -55,5 +55,86 @@
     },
     "paymentMandate": "deployments/payment-mandate-mainnet.json",
     "paymentMandateHash": "0xe7fc7c4298e343e780ea624628ac6cfd6a31d3c55bb59545167aeb53e44141c6"
+  },
+  "v2": {
+    "contract": "AgentEscrowV2",
+    "whatChanged": "Fairness fix, both directions: every job carries a payer-chosen reviewPeriod (1 second to 30 days). After the worker marks delivery, the payer has that window to release; once it passes, anyone can call releaseExpired and the worker is paid automatically. V1 left a delivered worker unpaid forever if the payer stayed silent; V2 closes that gap. All V1 safety properties are unchanged (no owner/admin/upgrade/free-withdraw, checks-effects-interactions).",
+    "localTests": "scripts/local-check-v2.js — 9/9 pass (release, cancel-refund, deadline refund, releaseExpired too-early revert, releaseExpired after window pays exactly, no cancel after delivery, non-worker delivery revert, double-pay impossible, reviewPeriod bounds)",
+    "testnet": {
+      "chain": "HashKey Chain Testnet",
+      "chainId": 133,
+      "contract": "0xb160613c5f139b617c0E0d7FA0C849027574C32c",
+      "deployTx": "0x570de6b6186b83335f7613f584321358c31bf5cd590910b572ed720471a70e38",
+      "deployer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+      "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+      "rpc": "https://testnet.hsk.xyz",
+      "demoEvidence": "deployments/testnet-demo-v2.json",
+      "demoJobs": {
+        "job1AutoReleased": {
+          "amount": "0.02 tHSK",
+          "reviewPeriodSeconds": 60,
+          "createTx": "0x627fcc151f2af5d2f84c7aac8df9966db0b638ced8ddb38b57b075b8de6075a6",
+          "deliveredTx": "0x75083dde3739fad5168214ca5299da3228c9c984d1606e0509cb83b47ce4bc69",
+          "releaseExpiredTx": "0xb5cf45850da9b9641ad396ba26b893a6cb32c98b90dbdf6640bd4df33ff699ff",
+          "finalState": "Released"
+        },
+        "job2AutoReleased": {
+          "amount": "0.01 tHSK",
+          "reviewPeriodSeconds": 60,
+          "createTx": "0x03f3f92933bde6802a9ab0aecb9e1e4075a82c0e6030a6a6ceb9128b3f79000b",
+          "deliveredTx": "0x0f161ab0955e17d4e8fd1f982ff6149fa7b4fa0eec4ddf495a6ddc4631d460a9",
+          "releaseExpiredTx": "0x418ee2ea8363850e6ee6868f760e739492756d230bf6272c6d5d6038809fae77",
+          "finalState": "Released"
+        }
+      }
+    },
+    "mainnet": {
+      "chain": "HashKey Chain Mainnet",
+      "chainId": 177,
+      "status": "LIVE — deployed and 3-flow demo executed on 30 Nov 2026",
+      "contract": "0xb160613c5f139b617c0E0d7FA0C849027574C32c",
+      "deployTx": "0x8a4d7d407715001f55b8c82e33abd6e233fd42f33205fb1e292241d98330af5a",
+      "deployer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+      "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+      "rpc": "https://mainnet.hsk.xyz",
+      "explorer": "https://explorer.hsk.xyz",
+      "demoEvidence": "deployments/mainnet-demo-v2.json",
+      "demoJobs": {
+        "job1Released": {
+          "amount": "0.05 HSK",
+          "reviewPeriodSeconds": 3600,
+          "createTx": "0xa2d77acbc955efa406d11647e26ef8141d4c449a52bf05cee3a327d061621bd2",
+          "deliveredTx": "0x55b694ac4bf43ddb2b3a94ec6002d1916eb3e48987ceece4a18f0891bb0daf3d",
+          "releaseTx": "0xa93fed6082217f9a8fc9735fcac651d230014699a4948d644034e9931611b8a3",
+          "contractPaidOutExact": "0.05",
+          "finalState": "Released"
+        },
+        "job2Refunded": {
+          "amount": "0.02 HSK",
+          "reviewPeriodSeconds": 3600,
+          "createTx": "0x0ea0e863f34af3ad4d7e1fb03983381b34b3ffe5834a15558cbed2c2de27b308",
+          "cancelTx": "0x6a15c34913e06e7f7ba184fe948a6555cc0784e85c57e63c98643c170b9fbdcc",
+          "contractRefundedExact": "0.02",
+          "finalState": "Refunded"
+        },
+        "job3AutoReleased": {
+          "amount": "0.03 HSK",
+          "reviewPeriodSeconds": 120,
+          "createTx": "0xc3d610a711ab8fa6e09d17cb7c7eb7791b70239ea9d1336d5d5dddf88a5fec44",
+          "deliveredTx": "0x3220f07cbad9cc1f2326a054137b1c20beaad89c147f6eb77944254aa567508c",
+          "releaseExpiredTx": "0x9373feb9225b2ba76287fbbe3113b21c2f00a8eb9b3b4994a2f7df3646b2faa3",
+          "calledBy": "worker (payer stayed silent through the review window)",
+          "contractPaidOutExact": "0.03",
+          "finalState": "Released"
+        }
+      },
+      "paymentMandate": "deployments/payment-mandate-v2-mainnet.json",
+      "paymentMandateHash": "0x025602662fb8d73b74c07e631b1d1e14024afc6764e149d9ffd4cd4e51aa4018",
+      "finalBalances": {
+        "payer": "0.868280507837169645 HSK",
+        "worker": "0.105311570166266951 HSK",
+        "contract": "0 HSK"
+      }
+    }
   }
 }

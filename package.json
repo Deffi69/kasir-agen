@@ -16,7 +16,13 @@
     "mandate:testnet": "hardhat run scripts/mandate.js --network hskTestnet",
     "deploy:mainnet:full": "hardhat run scripts/deploy-mainnet.js --network hskMainnet",
     "demo:full:mainnet": "hardhat run scripts/demo-mainnet.js --network hskMainnet",
-    "mandate:mainnet": "hardhat run scripts/mandate-mainnet.js --network hskMainnet"
+    "mandate:mainnet": "hardhat run scripts/mandate-mainnet.js --network hskMainnet",
+    "test:v2": "hardhat run scripts/local-check-v2.js",
+    "deploy:v2:testnet": "hardhat run scripts/deploy-v2.js --network hskTestnet",
+    "deploy:v2:mainnet": "hardhat run scripts/deploy-v2.js --network hskMainnet",
+    "demo:v2:testnet": "hardhat run scripts/demo-v2-testnet.js --network hskTestnet",
+    "demo:v2:mainnet": "hardhat run scripts/demo-v2-mainnet.js --network hskMainnet",
+    "mandate:v2:mainnet": "hardhat run scripts/mandate-v2-mainnet.js --network hskMainnet"
   },
   "version": "0.1.0"
 }

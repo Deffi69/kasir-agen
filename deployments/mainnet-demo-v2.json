@@ -1,0 +1,103 @@
+{
+  "network": "HSK Mainnet (chainId 177)",
+  "contractVersion": "AgentEscrowV2",
+  "escrow": "0xb160613c5f139b617c0E0d7FA0C849027574C32c",
+  "payer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+  "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+  "steps": [
+    {
+      "type": "balances",
+      "label": "start",
+      "payer": "1.213902275414439156",
+      "worker": "0.07485942665489475",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "flow": "A",
+      "jobId": "1",
+      "tx": "0xa2d77acbc955efa406d11647e26ef8141d4c449a52bf05cee3a327d061621bd2",
+      "amount": "0.05",
+      "reviewPeriodSeconds": 3600
+    },
+    {
+      "type": "markDelivered",
+      "flow": "A",
+      "jobId": "1",
+      "tx": "0x55b694ac4bf43ddb2b3a94ec6002d1916eb3e48987ceece4a18f0891bb0daf3d"
+    },
+    {
+      "type": "release",
+      "flow": "A",
+      "jobId": "1",
+      "tx": "0xa93fed6082217f9a8fc9735fcac651d230014699a4948d644034e9931611b8a3",
+      "contractPaidOutExact": "0.05",
+      "eventAmount": "0.05"
+    },
+    {
+      "type": "balances",
+      "label": "A after release",
+      "payer": "1.061712349987484788",
+      "worker": "0.109686979740294262",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "flow": "B",
+      "jobId": "2",
+      "tx": "0x0ea0e863f34af3ad4d7e1fb03983381b34b3ffe5834a15558cbed2c2de27b308",
+      "amount": "0.02",
+      "reviewPeriodSeconds": 3600
+    },
+    {
+      "type": "cancelRefund",
+      "flow": "B",
+      "jobId": "2",
+      "tx": "0x6a15c34913e06e7f7ba184fe948a6555cc0784e85c57e63c98643c170b9fbdcc",
+      "contractRefundedExact": "0.02"
+    },
+    {
+      "type": "balances",
+      "label": "B after refund",
+      "payer": "0.970406913960331619",
+      "worker": "0.109686979740294262",
+      "contract": "0.0"
+    },
+    {
+      "type": "createJob",
+      "flow": "C",
+      "jobId": "3",
+      "tx": "0xc3d610a711ab8fa6e09d17cb7c7eb7791b70239ea9d1336d5d5dddf88a5fec44",
+      "amount": "0.03",
+      "reviewPeriodSeconds": 120
+    },
+    {
+      "type": "markDelivered",
+      "flow": "C",
+      "jobId": "3",
+      "tx": "0x3220f07cbad9cc1f2326a054137b1c20beaad89c147f6eb77944254aa567508c"
+    },
+    {
+      "type": "releaseExpiredTooEarlyReverts",
+      "flow": "C",
+      "jobId": "3",
+      "reverted": true
+    },
+    {
+      "type": "releaseExpired",
+      "flow": "C",
+      "jobId": "3",
+      "tx": "0x9373feb9225b2ba76287fbbe3113b21c2f00a8eb9b3b4994a2f7df3646b2faa3",
+      "calledBy": "worker",
+      "contractPaidOutExact": "0.03",
+      "eventAmount": "0.03"
+    },
+    {
+      "type": "balances",
+      "label": "C after auto-release",
+      "payer": "0.868280507837169645",
+      "worker": "0.105311570166266951",
+      "contract": "0.0"
+    }
+  ]
+}

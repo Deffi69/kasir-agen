@@ -1,0 +1,41 @@
+{
+  "network": "HSK Testnet (chainId 133)",
+  "contractVersion": "AgentEscrowV2",
+  "escrow": "0xb160613c5f139b617c0E0d7FA0C849027574C32c",
+  "payer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+  "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+  "steps": [
+    {
+      "type": "createJob",
+      "jobId": "2",
+      "tx": "0x03f3f92933bde6802a9ab0aecb9e1e4075a82c0e6030a6a6ceb9128b3f79000b",
+      "amount": "0.01",
+      "reviewPeriodSeconds": 60
+    },
+    {
+      "type": "markDelivered",
+      "jobId": "2",
+      "tx": "0x0f161ab0955e17d4e8fd1f982ff6149fa7b4fa0eec4ddf495a6ddc4631d460a9"
+    },
+    {
+      "type": "releaseExpiredTooEarlyReverts",
+      "jobId": "2",
+      "reverted": true
+    },
+    {
+      "type": "releaseExpired",
+      "jobId": "2",
+      "tx": "0x418ee2ea8363850e6ee6868f760e739492756d230bf6272c6d5d6038809fae77",
+      "calledBy": "worker",
+      "contractPaidOutExact": "0.01",
+      "eventAmount": "0.01",
+      "workerNetDelta": "0.00996155421570321"
+    },
+    {
+      "type": "finalState",
+      "jobId": "2",
+      "state": 3,
+      "stateName": "Released"
+    }
+  ]
+}

@@ -17,8 +17,11 @@
 <body>
 <h1>Kasir Agen <span class="muted">(Agent Cashier)</span></h1>
 <p>Escrow-based <strong>agent-to-agent task payments</strong> on HashKey Chain.
-A payer agent locks funds in the contract; the worker agent is paid only after
-the payer confirms the work is done — otherwise the money goes back.</p>
+A payer agent locks funds in the contract; the worker agent is paid after the
+payer confirms the work is done — and if the payer stays silent past the
+job's review window, <strong>anyone can trigger the payment to the delivered
+worker</strong> (<code>AgentEscrowV2</code>). If the work never arrives, the
+money goes back to the payer.</p>
 
 <div class="card">
   <label>Network:
@@ -27,8 +30,8 @@ the payer confirms the work is done — otherwise the money goes back.</p>
       <option value="mainnet">HashKey Chain Mainnet (chainId 177)</option>
     </select>
   </label>
-  <label>Escrow contract:
-    <input id="contract" size="46" value="0x14c32DCb351001448E374A0b29e0155B87c37203">
+  <label>Escrow contract (V2):
+    <input id="contract" size="46" value="0xb160613c5f139b617c0E0d7FA0C849027574C32c">
   </label>
   <label>Job ID: <input id="jobId" size="6" value="1"></label>
   <button id="load">Load job</button>
@@ -37,14 +40,17 @@ the payer confirms the work is done — otherwise the money goes back.</p>
 
 <p class="muted">Read-only viewer: it calls <code>getJob()</code> on the public
 RPC of the selected network (<code>https://testnet.hsk.xyz</code> or
-<code>https://mainnet.hsk.xyz</code>). The same contract address is deployed on
-both networks. Creating and settling jobs is done by the agent scripts in
-<code>scripts/</code>.
-On testnet, job 1 is the completed demo job (0.05 tHSK, released to the worker
-agent) and job 2 is the cancelled demo job (0.02 tHSK, refunded to the payer
-agent). On mainnet, job 1 (0.05 HSK, released) and job 2 (0.02 HSK, refunded)
-were executed with real HSK on 30 Nov 2026 — see
-<code>deployments/mainnet-demo.json</code>.</p>
+<code>https://mainnet.hsk.xyz</code>). The V2 contract address pre-filled above
+is deployed on both networks. Creating and settling jobs is done by the agent
+scripts in <code>scripts/</code>.
+On mainnet, V2 job 1 (0.05 HSK) was released by the payer, job 2 (0.02 HSK)
+was cancelled and refunded, and job 3 (0.03 HSK) was <em>auto-released</em> to
+the worker after the payer stayed silent through the 120-second review window
+— see <code>deployments/mainnet-demo-v2.json</code>. On testnet, V2 jobs 1–2
+prove the same auto-release path.
+The first version, <code>AgentEscrow</code> (V1), lives at
+<code>0x14c32DCb351001448E374A0b29e0155B87c37203</code> on both networks;
+paste that address above to inspect its jobs instead.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js"></script>
 <script>
@@ -59,16 +65,19 @@ were executed with real HSK on 30 Nov 2026 — see
     try {
       const net = NETWORKS[document.getElementById("network").value];
       const provider = new ethers.JsonRpcProvider(net.rpc);
-      const abi = ["function getJob(uint256) view returns (address,address,uint256,uint64,uint8,string)"];
+      const abi = ["function getJob(uint256) view returns (address,address,uint256,uint64,uint64,uint64,uint8,string)"];
       const c = new ethers.Contract(document.getElementById("contract").value.trim(), abi, provider);
       const j = await c.getJob(document.getElementById("jobId").value);
+      const delivered = Number(j[4]) === 0 ? "—" : new Date(Number(j[4]) * 1000).toLocaleString();
       out.innerHTML =
         "<div>Payer agent: <code>" + j[0] + "</code></div>" +
         "<div>Worker agent: <code>" + j[1] + "</code></div>" +
         "<div>Amount locked: <span class='state'>" + ethers.formatEther(j[2]) + " " + net.unit + "</span></div>" +
         "<div>Deadline: " + new Date(Number(j[3]) * 1000).toLocaleString() + "</div>" +
-        "<div>State: <span class='state'>" + STATES[Number(j[4])] + "</span></div>" +
-        "<div>Task: " + j[5] + "</div>";
+        "<div>Delivered at: " + delivered + "</div>" +
+        "<div>Review window: " + Number(j[5]) + " seconds</div>" +
+        "<div>State: <span class='state'>" + STATES[Number(j[6])] + "</span></div>" +
+        "<div>Task: " + j[7] + "</div>";
     } catch (e) {
       out.textContent = "Could not load job: " + e.message;
     }

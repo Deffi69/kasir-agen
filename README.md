@@ -9,11 +9,13 @@ Built for the **HSK Chain Horizon Hackathon · Seoul** (DoraHacks),
 
 - **Repository:** https://github.com/Deffi69/kasir-agen
 - **Live demo (GitHub Pages):** https://deffi69.github.io/kasir-agen/
-- **Escrow contract on HSK Testnet (chainId 133):**
-  `0x14c32DCb351001448E374A0b29e0155B87c37203`
-- **Escrow contract on HSK Mainnet (chainId 177):**
-  `0x14c32DCb351001448E374A0b29e0155B87c37203`
+- **Escrow contract V2 (current) on HSK Testnet (chainId 133):**
+  `0xb160613c5f139b617c0E0d7FA0C849027574C32c`
+- **Escrow contract V2 (current) on HSK Mainnet (chainId 177):**
+  `0xb160613c5f139b617c0E0d7FA0C849027574C32c`
   (explorer: https://explorer.hsk.xyz)
+- First version (V1, superseded by V2 — see the changelog below):
+  `0x14c32DCb351001448E374A0b29e0155B87c37203` on both networks.
 
 ## The problem
 
@@ -34,6 +36,13 @@ come. There is no cashier in the middle.
 5. If the work never arrives, the payer can cancel before delivery, and after
    the deadline **anyone** can trigger a full refund to the payer.
 
+**Version 2 (`AgentEscrowV2`, the current contract)** adds step 4b: every job
+carries a **review period** chosen by the payer (up to 30 days). If the payer
+stays silent past that window after delivery, **anyone** can call
+`releaseExpired` and the delivered worker is paid automatically. See
+[V2 — the fairness fix](#v2--the-fairness-fix-30-nov-2026) for why this
+exists and the live proof.
+
 The pattern mirrors the payment-mandate idea of the HashKey Settlement
 Platform (HSP): terms are fixed up front, settlement happens on-chain, and the
 transaction hash becomes an auditable receipt for both agents. See
@@ -43,8 +52,8 @@ and why.
 ## Safety by design
 
 - No owner, no admin keys, no upgradeability, no free-withdraw function.
-- The contract can only ever pay a job's worker (on release) or refund a job's
-  payer (on cancel / expiry).
+- The contract can only ever pay a job's worker (on release, or automatically
+  after the review window) or refund a job's payer (on cancel / expiry).
 - Checks-Effects-Interactions in every payout path; a job is finalised before
   any external call, so re-entrancy cannot double-pay.
 
@@ -59,10 +68,12 @@ Testnet faucet: https://faucet.hsk.xyz (0.1 tHSK per address per 24 h)
 
 ## Deployed contracts
 
-| Network | AgentEscrow address | Deploy tx |
-| --- | --- | --- |
-| Testnet (133) | `0x14c32DCb351001448E374A0b29e0155B87c37203` | `0x087edd6cc699f1f6e249268ba7f79ba48fd7235581b29c7a3ed64b269bd3228c` |
-| Mainnet (177) | `0x14c32DCb351001448E374A0b29e0155B87c37203` | `0x29ad352b906719b395a0747339104f0436ee2ba84b933a28491d97f94c5631b7` |
+| Network | Contract | Address | Deploy tx |
+| --- | --- | --- | --- |
+| Testnet (133) | **AgentEscrowV2 (current)** | `0xb160613c5f139b617c0E0d7FA0C849027574C32c` | `0x570de6b6186b83335f7613f584321358c31bf5cd590910b572ed720471a70e38` |
+| Mainnet (177) | **AgentEscrowV2 (current)** | `0xb160613c5f139b617c0E0d7FA0C849027574C32c` | `0x8a4d7d407715001f55b8c82e33abd6e233fd42f33205fb1e292241d98330af5a` |
+| Testnet (133) | AgentEscrow (V1, first deployment) | `0x14c32DCb351001448E374A0b29e0155B87c37203` | `0x087edd6cc699f1f6e249268ba7f79ba48fd7235581b29c7a3ed64b269bd3228c` |
+| Mainnet (177) | AgentEscrow (V1, first deployment) | `0x14c32DCb351001448E374A0b29e0155B87c37203` | `0x29ad352b906719b395a0747339104f0436ee2ba84b933a28491d97f94c5631b7` |
 
 Full deployment and demo records live in `deployments.json` and
 `deployments/`.
@@ -96,8 +107,9 @@ and after every step: `deployments/testnet-demo.json`.
 
 **Live viewer:** the static page in `demo/` (also served via GitHub Pages)
 reads job state directly from the chain RPC — it has a network selector for
-testnet and mainnet; on either network, job 1 / job 2 show their final states
-(Released / Refunded).
+testnet and mainnet and defaults to the V2 contract; on V2 mainnet, jobs 1–3
+show Released / Refunded / Released (job 3 via auto-release). Paste the V1
+address into the viewer to inspect the V1 jobs (Released / Refunded).
 
 ## Live demo evidence (mainnet, 30 Nov 2026)
 
@@ -133,6 +145,70 @@ mandate hash `0xe7fc7c4298e343e780ea624628ac6cfd6a31d3c55bb59545167aeb53e44141c6
 stored in `deployments/payment-mandate-mainnet.json`, matching the on-chain
 job field for field.
 
+## V2 — the fairness fix (30 Nov 2026)
+
+**Honest changelog.** Reviewing V1 before the demo video, we found a fairness
+gap — not a theft risk, but a real one. In V1, payment depends entirely on
+the payer pressing "release". A worker who had delivered could be left
+unpaid *forever* by a payer who simply stayed silent: the money was not
+stolen (the payer could not take it back either), but it was locked with no
+way out, and the worker had no recourse. An escrow that only protects one
+side is only half a cashier.
+
+**The fix.** `AgentEscrowV2` (`contracts/AgentEscrowV2.sol`) is V1 with one
+surgical change: each job stores a `reviewPeriod` set by the payer at
+creation (must be > 0, at most 30 days) and the `deliveredAt` timestamp.
+After delivery, the payer has that window to inspect the work and release.
+Once the window passes, **anyone** can call `releaseExpired(jobId)` and the
+contract pays the worker the exact escrowed amount (event
+`JobAutoReleased`). Everything else — no owner, no admin, no upgrades,
+checks-effects-interactions, cancel/refund rules — is identical to V1.
+Local test suite `scripts/local-check-v2.js`: **9/9 pass**, including
+"auto-release too early reverts", "auto-release after the window pays
+exactly", "payer cannot cancel after delivery" and "double payment is
+impossible".
+
+**Live proof, mainnet (real HSK, 30 Nov 2026)** — three flows on V2
+`0xb160613c5f139b617c0E0d7FA0C849027574C32c`:
+
+**Job 1 — payer release, 0.05 HSK, "Translate one page EN->ID" → Released**
+
+| Step | Tx |
+| --- | --- |
+| createJob (funds locked) | `0xa2d77acbc955efa406d11647e26ef8141d4c449a52bf05cee3a327d061621bd2` |
+| markDelivered (worker) | `0x55b694ac4bf43ddb2b3a94ec6002d1916eb3e48987ceece4a18f0891bb0daf3d` |
+| release (worker paid) | `0xa93fed6082217f9a8fc9735fcac651d230014699a4948d644034e9931611b8a3` |
+
+**Job 2 — refund path, 0.02 HSK, "Summarize one article ID->EN" → Refunded**
+
+| Step | Tx |
+| --- | --- |
+| createJob (funds locked) | `0x0ea0e863f34af3ad4d7e1fb03983381b34b3ffe5834a15558cbed2c2de27b308` |
+| cancel (full refund) | `0x6a15c34913e06e7f7ba184fe948a6555cc0784e85c57e63c98643c170b9fbdcc` |
+
+**Job 3 — the V2 path, 0.03 HSK, "Design a community banner", review window
+120 seconds → Auto-Released**
+
+| Step | Tx |
+| --- | --- |
+| createJob (funds locked) | `0xc3d610a711ab8fa6e09d17cb7c7eb7791b70239ea9d1336d5d5dddf88a5fec44` |
+| markDelivered (worker) | `0x3220f07cbad9cc1f2326a054137b1c20beaad89c147f6eb77944254aa567508c` |
+| releaseExpired too early | reverts (verified by static call before the window passed) |
+| releaseExpired (worker, after window) | `0x9373feb9225b2ba76287fbbe3113b21c2f00a8eb9b3b4994a2f7df3646b2faa3` |
+
+The payer never acted on job 3 — and the worker still got paid exactly
+0.03 HSK, proven by the `JobAutoReleased` event amount and the contract
+balance dropping by exactly 0.03. The same auto-release path was proven
+twice on testnet first (jobs 1–2 on the V2 testnet deployment). Full
+machine-readable evidence: `deployments/mainnet-demo-v2.json` and
+`deployments/testnet-demo-v2.json`. A Payment Mandate was also signed for
+V2 mainnet job 1 — hash
+`0x025602662fb8d73b74c07e631b1d1e14024afc6764e149d9ffd4cd4e51aa4018`,
+in `deployments/payment-mandate-v2-mainnet.json`.
+
+V1 remains deployed and untouched at its address above as the first
+deployment; V2 is the contract this project presents and demos.
+
 ## Run it
 
 ```bash
@@ -167,6 +243,20 @@ npx hardhat run scripts/demo-mainnet.js --network hskMainnet
 ESCROW_ADDRESS=<address> DEPLOYER_PRIVATE_KEY=<payer-key> \
 WORKER_ADDRESS=<worker-address> \
 npx hardhat run scripts/mandate-mainnet.js --network hskMainnet
+
+# V2 (current contract) — local tests first, then deploy + demos:
+npx hardhat run scripts/local-check-v2.js
+DEPLOYER_PRIVATE_KEY=<key> \
+npx hardhat run scripts/deploy-v2.js --network hskTestnet   # or hskMainnet
+ESCROW_V2_ADDRESS=<v2-address> DEPLOYER_PRIVATE_KEY=<payer-key> \
+WORKER_PRIVATE_KEY=<worker-key> \
+npx hardhat run scripts/demo-v2-testnet.js --network hskTestnet
+ESCROW_V2_ADDRESS=<v2-address> DEPLOYER_PRIVATE_KEY=<payer-key> \
+WORKER_PRIVATE_KEY=<worker-key> \
+npx hardhat run scripts/demo-v2-mainnet.js --network hskMainnet
+ESCROW_V2_ADDRESS=<v2-address> DEPLOYER_PRIVATE_KEY=<payer-key> \
+WORKER_ADDRESS=<worker-address> \
+npx hardhat run scripts/mandate-v2-mainnet.js --network hskMainnet
 ```
 
 The static viewer in `demo/` reads any job's live state from the selected
@@ -208,7 +298,9 @@ while its first HSP QA payment was still pending HashKey testnet USDC.)
   stored in `deployments/payment-mandate.json` and matches the on-chain job
   field for field. A second mandate was signed on mainnet for mainnet job 1
   (hash `0xe7fc7c4298e343e780ea624628ac6cfd6a31d3c55bb59545167aeb53e44141c6`,
-  `deployments/payment-mandate-mainnet.json`).
+  `deployments/payment-mandate-mainnet.json`), and a third for V2 mainnet
+  job 1 (hash `0x025602662fb8d73b74c07e631b1d1e14024afc6764e149d9ffd4cd4e51aa4018`,
+  `deployments/payment-mandate-v2-mainnet.json`).
 - Step 3 (settlement execution) is performed by our own `AgentEscrow`
   contract on HashKey Chain instead of the HSP Gateway, because the gateway
   is not publicly callable. The escrow adds the guarantee HSP's direct
@@ -226,7 +318,8 @@ contract.
 
 ## Layout
 
-- `contracts/AgentEscrow.sol` — the escrow contract (the whole product core)
+- `contracts/AgentEscrow.sol` — the V1 escrow contract (first deployment)
+- `contracts/AgentEscrowV2.sol` — the current escrow contract (V1 + review-window auto-release)
 - `scripts/deploy.js` — deployment to HSK testnet / mainnet
 - `scripts/deploy-mainnet.js` — mainnet deployment (also logs the deploy tx)
 - `scripts/demo-flow.js` — scripted two-agent demo (payer + worker wallets)
@@ -234,7 +327,12 @@ contract.
 - `scripts/demo-mainnet.js` — full mainnet demo with balance evidence (release + refund)
 - `scripts/mandate.js` — EIP-712 Payment Mandate signing (HSP authorization layer)
 - `scripts/mandate-mainnet.js` — mainnet Payment Mandate signing for mainnet job 1
-- `scripts/local-check.js` — local logic tests for the contract
+- `scripts/local-check.js` — local logic tests for the V1 contract
+- `scripts/local-check-v2.js` — local test suite for V2 (9 checks incl. the auto-release path)
+- `scripts/deploy-v2.js` — V2 deployment to testnet / mainnet
+- `scripts/demo-v2-testnet.js` — V2 testnet proof of the auto-release path
+- `scripts/demo-v2-mainnet.js` — V2 mainnet demo: release + refund + auto-release
+- `scripts/mandate-v2-mainnet.js` — mainnet Payment Mandate signing for V2 job 1
 - `demo/index.html` — read-only job viewer with testnet/mainnet selector (also in `docs/` for GitHub Pages)
 - `deployments/` — deploy + demo evidence and the signed payment mandates
 
@@ -245,7 +343,10 @@ full demo are **done** (see evidence above). Mainnet deployment — required by
 the hackathon rules for demo selection and prize claims — is **done** as of
 30 Nov 2026: the contract is live on HashKey Chain Mainnet and both demo jobs
 (release + refund) plus the EIP-712 Payment Mandate were executed there with
-real HSK (see the mainnet evidence section above).
+real HSK (see the mainnet evidence section above). **V2 followed later the
+same day**: `AgentEscrowV2` is deployed on both networks and its three-flow
+mainnet demo (release + refund + silent-payer auto-release) is executed and
+evidenced above; V2 is the version this project presents.
 
 ## License
 

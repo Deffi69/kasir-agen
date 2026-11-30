@@ -1,0 +1,56 @@
+{
+  "standard": "EIP-712 typed data, HSP Payment Mandate pattern",
+  "contractVersion": "AgentEscrowV2",
+  "domain": {
+    "name": "KasirAgenPaymentMandate",
+    "version": "1",
+    "chainId": 177,
+    "verifyingContract": "0xb160613c5f139b617c0E0d7FA0C849027574C32c"
+  },
+  "types": {
+    "PaymentMandate": [
+      {
+        "name": "payer",
+        "type": "address"
+      },
+      {
+        "name": "worker",
+        "type": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256"
+      },
+      {
+        "name": "deadline",
+        "type": "uint64"
+      },
+      {
+        "name": "description",
+        "type": "string"
+      },
+      {
+        "name": "jobId",
+        "type": "uint256"
+      }
+    ]
+  },
+  "mandate": {
+    "payer": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+    "worker": "0xe7465165C95c2f86EFa1cce53d8eaf977A150A62",
+    "amount": "50000000000000000",
+    "amountFormatted": "0.05 HSK",
+    "deadline": 1796100222,
+    "reviewPeriodSeconds": 3600,
+    "description": "Translate one page EN->ID",
+    "jobId": 1
+  },
+  "mandateHash": "0x025602662fb8d73b74c07e631b1d1e14024afc6764e149d9ffd4cd4e51aa4018",
+  "signature": "0xcca8aedb6426cd691ca5f24cbe8f551ea8b469382496fdd7da013d9172b0939c0a09e347827c61235728caec7413a42f8b10782ede9f2858f672098100f5c6401c",
+  "signerVerified": "0xFd9C772824a26Eb9bFE65d25A09AE6ed408C0eA8",
+  "settlement": {
+    "executedBy": "AgentEscrowV2 contract on HashKey Chain Mainnet (chainId 177)",
+    "releaseTx": "0xa93fed6082217f9a8fc9735fcac651d230014699a4948d644034e9931611b8a3",
+    "note": "Settlement tx hash is the auditable receipt, as in the HSP model."
+  }
+}
